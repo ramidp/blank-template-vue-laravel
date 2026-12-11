@@ -1,0 +1,46 @@
+/* ==========================================================================
+   Blog: list and single post
+   Breakpoints: 768px Tablet · 980px Small Desktop · 1280px Desktop
+   ========================================================================== */
+
+.article {
+    padding-bottom: var(--space-section);
+}
+
+.article__header {
+    padding-block: 40px 32px;
+}
+
+.article__back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 16px;
+    color: var(--color-muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.article__back:hover {
+    color: var(--color-text);
+    text-decoration: underline;
+}
+
+.article__title {
+    font-size: clamp(2rem, 4vw + 1rem, 3.5rem);
+    margin-bottom: 16px;
+}
+
+.article__date {
+    color: var(--color-muted);
+}
+
+.article__cover {
+    margin-bottom: 40px;
+}
+
+@media (min-width: 768px) {
+    .article__header {
+        padding-top: 64px;
+    }
+}

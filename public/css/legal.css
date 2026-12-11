@@ -1,0 +1,51 @@
+/* ==========================================================================
+   Legal pages and error page
+   Breakpoints: 768px Tablet · 980px Small Desktop · 1280px Desktop
+   ========================================================================== */
+
+.legal {
+    padding-block: 40px var(--space-section);
+}
+
+.legal__title {
+    font-size: clamp(2rem, 4vw + 1rem, 3.5rem);
+    margin-bottom: 16px;
+}
+
+.legal__notice {
+    margin-bottom: 32px;
+    padding: 12px 16px;
+    border: 1px dashed var(--color-subtle);
+    border-radius: var(--radius);
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.error-page {
+    padding-block: 80px var(--space-section);
+    text-align: center;
+}
+
+.error-page__code {
+    color: var(--color-subtle);
+    font-family: var(--font-heading);
+    font-size: clamp(4rem, 10vw + 1rem, 8rem);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.error-page__title {
+    margin-block: 16px 12px;
+    font-size: clamp(1.75rem, 3vw + 1rem, 2.5rem);
+}
+
+.error-page__text {
+    margin-bottom: 32px;
+    color: var(--color-muted);
+}
+
+@media (min-width: 768px) {
+    .legal {
+        padding-top: 64px;
+    }
+}

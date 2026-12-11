@@ -1,0 +1,75 @@
+/* ==========================================================================
+   Auth: login, register and account
+   Breakpoints: 768px Tablet · 980px Small Desktop · 1280px Desktop
+   ========================================================================== */
+
+.auth {
+    display: flex;
+    justify-content: center;
+    padding: 40px var(--container-padding) var(--space-section);
+    background: var(--color-surface);
+}
+
+.auth__card {
+    width: 100%;
+    max-width: 440px;
+}
+
+.auth__title {
+    font-size: clamp(1.75rem, 2vw + 1rem, 2.25rem);
+    margin-bottom: 8px;
+}
+
+.auth__text {
+    margin-bottom: 28px;
+    color: var(--color-muted);
+}
+
+.auth__switch {
+    margin-top: 24px;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.auth__switch a {
+    color: var(--color-text);
+    font-weight: 600;
+}
+
+.account__details {
+    display: flex;
+    flex-direction: column;
+    margin: 16px 0 28px;
+    border-top: 1px solid var(--color-border);
+}
+
+.account__row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: 14px;
+    border-bottom: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+}
+
+.account__row dt {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.account__row dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .auth {
+        padding-top: 80px;
+    }
+
+    .account__row {
+        flex-direction: row;
+        justify-content: space-between;
+        gap: 16px;
+    }
+}
