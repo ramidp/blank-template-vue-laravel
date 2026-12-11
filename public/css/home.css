@@ -17,7 +17,7 @@
 }
 
 .hero__title {
-    font-size: clamp(2rem, 5vw + 1rem, 4.5rem);
+    font-size: 62px;
     margin-bottom: 20px;
 }
 
