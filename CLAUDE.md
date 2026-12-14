@@ -102,7 +102,7 @@ tests/Feature/SiteTest.php, BackofficeTest.php
 | `subscribers` | email (unique, lowercase) + lead source | Leads > Subscribers (read-only) |
 | `page_seos` | path (unique), title, description, og_image, canonical_url, noindex | SEO > Pages |
 | `redirects` | from_path (unique), to_url, status_code (301/302), is_active, hits, last_hit_at | SEO > Redirects (admins only) |
-| `users` | name, email, password, is_admin (panel access), role (admin/editor) | Settings > Users (admins only) |
+| `users` | name, email, password, is_admin (panel access), role (admin/editor), messages_seen_at, subscribers_seen_at (lead badges) | Settings > Users (admins only) |
 | `settings` | Site settings (group `site`) | Settings > Site |
 | `curator` | Media library files | Content > Media |
 
@@ -153,7 +153,7 @@ SEO priority, field by field: SEO > Pages for the current path → values the pa
 - **Forms**: contact (`/contact`) and newsletter (`/newsletter`), `throttle:5,1`, honeypot (`website`) + time trap (`form_started_at`, 3 s) via `SpamGuard`; spam gets the normal success response and is not saved.
 - **Captcha** (optional, Settings > Site > Forms): Cloudflare Turnstile (recommended, visible widget) or reCAPTCHA v3 (invisible, by score) on contact, newsletter and register. `CaptchaField.vue` sends `captcha_token`; `Captcha::validate()` checks it server-side and returns a `captcha_token` form error on failure. If the provider cannot be reached, the request passes (SpamGuard still applies). Off, or without both keys, nothing loads.
 - **Lead delivery**: after saving, `LeadNotifier` emails the team (Settings > Site > Forms emails + `MAIL_ADMIN_ADDRESS`), POSTs JSON to the webhook (`form`, `site`, `created_at`, `data`) and sends the optional auto-reply. Failures are reported, never shown to the visitor.
-- **Leads in the admin**: messages have a status (New / Contacted / Closed, editable from the list) and internal notes ("Follow-up" button); the menu badge counts "New". Both lead lists export the filtered rows to CSV (Excel-ready).
+- **Leads in the admin**: messages have a status (New / Contacted / Closed, editable from the list) and internal notes ("Follow-up" button); the menu badges of Messages and Subscribers count the leads received since the logged-in user last opened that list (`LeadBadge`, `users.messages_seen_at` / `users.subscribers_seen_at`); opening the list resets it. Both lead lists export the filtered rows to CSV (Excel-ready).
 - **Redirects**: `routes/redirects.php` for the ones fixed in code; SEO > Redirects for the ones the client adds (cached, query string kept, hit counter). Global middleware, so old URLs without a route still redirect.
 - **Coming soon**: Settings > Site > Brand. Visitors get `ComingSoon.vue` with status 503; panel users, `/admin`, `/login`, `/robots.txt` and `/sitemap.xml` keep working.
 - **WhatsApp**: link in the contact section and footer when the number is set; floating button when switched on.

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\ContactMessages\Pages;
 
 use App\Filament\Resources\ContactMessages\ContactMessageResource;
 use App\Support\CsvExport;
+use App\Support\LeadBadge;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
@@ -12,6 +13,16 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 class ListContactMessages extends ListRecords
 {
     protected static string $resource = ContactMessageResource::class;
+
+    /**
+     * Opening the list clears the menu badge (runs before the menu renders).
+     */
+    public function mount(): void
+    {
+        parent::mount();
+
+        LeadBadge::markSeen('messages_seen_at');
+    }
 
     /**
      * No "New" button (only an export): messages only come from the site.

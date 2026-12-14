@@ -7,6 +7,7 @@ use App\Filament\Resources\ContactMessages\Pages\ViewContactMessage;
 use App\Filament\Resources\ContactMessages\Schemas\ContactMessageInfolist;
 use App\Filament\Resources\ContactMessages\Tables\ContactMessagesTable;
 use App\Models\ContactMessage;
+use App\Support\LeadBadge;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -52,14 +53,12 @@ class ContactMessageResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = ContactMessage::where('status', 'new')->count();
-
-        return $count > 0 ? (string) $count : null;
+        return LeadBadge::count(ContactMessage::class, 'messages_seen_at');
     }
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Messages not answered yet';
+        return 'New messages since your last visit';
     }
 
     public static function getPages(): array

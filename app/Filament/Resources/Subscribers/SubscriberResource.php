@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Subscribers;
 use App\Filament\Resources\Subscribers\Pages\ListSubscribers;
 use App\Filament\Resources\Subscribers\Tables\SubscribersTable;
 use App\Models\Subscriber;
+use App\Support\LeadBadge;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
@@ -36,6 +37,16 @@ class SubscriberResource extends Resource
     public static function table(Table $table): Table
     {
         return SubscribersTable::configure($table);
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        return LeadBadge::count(Subscriber::class, 'subscribers_seen_at');
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'New subscribers since your last visit';
     }
 
     public static function getPages(): array
