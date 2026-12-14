@@ -216,4 +216,21 @@ class BackofficeTest extends TestCase
             ->assertDontSee('display:none', false)
             ->assertSee('<meta name="google-site-verification" content="abc123">', false);
     }
+
+    public function test_error_pages_get_the_site_props_for_the_header_and_footer(): void
+    {
+        $this->app['env'] = 'staging';
+
+        $this->settings(['site_name' => 'Acme Studio', 'contact_email' => 'hello@acme.test']);
+
+        $this->get('/does-not-exist')
+            ->assertNotFound()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('Error')
+                ->where('status', 404)
+                ->where('site.name', 'Acme Studio')
+                ->where('site.contact.email', 'hello@acme.test')
+                ->has('auth')
+                ->has('url'));
+    }
 }

@@ -36,10 +36,11 @@ class HandleInertiaRequests extends Middleware
             ],
 
             // One-time messages set with ->with('<key>', '...')
+            // (no session on error pages rendered outside the web middleware, e.g. a 404)
             'flash' => [
-                'contact_success' => fn () => $request->session()->get('contact_success'),
-                'newsletter_success' => fn () => $request->session()->get('newsletter_success'),
-                'status' => fn () => $request->session()->get('status'),
+                'contact_success' => fn () => $request->hasSession() ? $request->session()->get('contact_success') : null,
+                'newsletter_success' => fn () => $request->hasSession() ? $request->session()->get('newsletter_success') : null,
+                'status' => fn () => $request->hasSession() ? $request->session()->get('status') : null,
             ],
 
             // Site settings from the admin (brand, SEO defaults, contact, social)

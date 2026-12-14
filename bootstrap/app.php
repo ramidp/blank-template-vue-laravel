@@ -52,6 +52,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
             // Branded error page outside local development (locally the debug page stays)
             if (! app()->environment(['local', 'testing']) && in_array($status, [403, 404, 500, 503], true)) {
+                // A 404 matches no route, so the web middleware never ran: share the site props
+                // (brand, contact, social, SEO defaults) here, or the header and footer render empty
+                $inertia = app(HandleInertiaRequests::class);
+                Inertia::version(fn () => $inertia->version($request));
+                Inertia::share($inertia->share($request));
+
                 return Inertia::render('Error', ['status' => $status])
                     ->toResponse($request)
                     ->setStatusCode($status);
