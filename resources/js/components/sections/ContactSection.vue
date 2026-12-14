@@ -1,8 +1,9 @@
 <script setup>
 import { useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { sections } from '../../data/home';
 import { track } from '../../lib/tracking';
+import CaptchaField from '../CaptchaField.vue';
 import HoneypotFields from '../HoneypotFields.vue';
 import SectionHeading from '../SectionHeading.vue';
 
@@ -17,17 +18,25 @@ const form = useForm({
     message: '',
     website: '',
     form_started_at: 0,
+    captcha_token: '',
 });
 
-function submit() {
+const captcha = ref(null);
+
+async function submit() {
+    await captcha.value?.prepare();
+
     form.post('/contact', {
         preserveScroll: true,
         onSuccess: () => {
             form.reset('name', 'email', 'phone', 'message');
             track('generate_lead', { form: 'contact' });
         },
+        onFinish: () => captcha.value?.reset(),
     });
 }
+
+const business = computed(() => site.value.business || {});
 
 const phoneHref = computed(() => (site.value.contact?.phone ? `tel:${site.value.contact.phone.replace(/[^+\d]/g, '')}` : null));
 </script>
@@ -46,11 +55,31 @@ const phoneHref = computed(() => (site.value.contact?.phone ? `tel:${site.value.
                         <span class="contact__label">Phone</span>
                         <a :href="phoneHref" @click="track('contact_click', { method: 'phone' })">{{ site.contact.phone }}</a>
                     </li>
+                    <li v-if="site.contact?.whatsapp">
+                        <span class="contact__label">WhatsApp</span>
+                        <a :href="site.contact.whatsapp" target="_blank" rel="noopener noreferrer" @click="track('contact_click', { method: 'whatsapp' })">Send a message</a>
+                    </li>
                     <li v-if="site.contact?.address">
                         <span class="contact__label">Address</span>
                         <span>{{ site.contact.address }}</span>
                     </li>
+                    <li v-if="business.opening_hours?.length">
+                        <span class="contact__label">Opening hours</span>
+                        <span v-for="row in business.opening_hours" :key="row.days" class="contact__hours">
+                            {{ row.days }}: {{ row.hours }}
+                        </span>
+                    </li>
                 </ul>
+
+                <div v-if="business.map_embed_url" class="contact__map">
+                    <iframe
+                        :src="business.map_embed_url"
+                        :title="`Map: ${site.contact?.address || site.name}`"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        allowfullscreen
+                    ></iframe>
+                </div>
             </div>
 
             <form class="form card" novalidate @submit.prevent="submit">
@@ -115,6 +144,8 @@ const phoneHref = computed(() => (site.value.contact?.phone ? `tel:${site.value.
                     ></textarea>
                     <p v-if="form.errors.message" id="contact-message-error" class="field__error">{{ form.errors.message }}</p>
                 </div>
+
+                <CaptchaField ref="captcha" :form="form" action="contact" />
 
                 <button type="submit" class="btn btn--primary btn--block" :disabled="form.processing">
                     {{ form.processing ? 'Sending…' : 'Send message' }}

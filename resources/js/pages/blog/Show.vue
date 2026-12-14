@@ -38,6 +38,8 @@ const jsonLd = computed(() =>
         :title="post.meta_title || post.title"
         :description="post.meta_description || post.excerpt"
         :image="post.cover"
+        :canonical="post.canonical_url || ''"
+        :noindex="post.noindex"
         type="article"
     >
         <link

@@ -2,7 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\PageSeo;
 use App\Settings\SiteSettings;
+use App\Support\Captcha;
 use App\Support\ImageVariants;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,6 +47,12 @@ class HandleInertiaRequests extends Middleware
 
             // Canonical URL (no query string, except ?page=N on paginated lists)
             'url' => fn () => $this->canonicalUrl($request),
+
+            // SEO overrides for this path from Filament > SEO > Pages (win over the page's own values)
+            'page_seo' => fn () => $this->pageSeoProps($request),
+
+            // Captcha widget for public forms (provider + site key, never the secret)
+            'captcha' => fn () => Captcha::frontConfig(),
         ];
     }
 
@@ -66,8 +74,21 @@ class HandleInertiaRequests extends Middleware
                 'og_image' => null,
                 'og_image_width' => null,
                 'og_image_height' => null,
-                'contact' => ['email' => null, 'phone' => null, 'address' => null],
+                'contact' => ['email' => null, 'phone' => null, 'address' => null, 'whatsapp' => null],
                 'social' => [],
+                'footer_text' => null,
+                'title_separator' => '|',
+                'whatsapp_button' => false,
+                'maintenance_message' => null,
+                'business' => [
+                    'type' => 'Organization',
+                    'legal_name' => null,
+                    'tax_id' => null,
+                    'opening_hours' => [],
+                    'map_embed_url' => null,
+                    'latitude' => null,
+                    'longitude' => null,
+                ],
             ];
         }
 
@@ -84,6 +105,7 @@ class HandleInertiaRequests extends Middleware
                 'email' => $settings->contact_email,
                 'phone' => $settings->contact_phone,
                 'address' => $settings->address,
+                'whatsapp' => $settings->whatsappUrl(),
             ],
             'social' => array_filter([
                 'instagram' => $settings->instagram_url,
@@ -91,7 +113,24 @@ class HandleInertiaRequests extends Middleware
                 'linkedin' => $settings->linkedin_url,
                 'x' => $settings->x_url,
                 'youtube' => $settings->youtube_url,
+                'tiktok' => $settings->tiktok_url,
             ]),
+            'footer_text' => $settings->footer_text,
+            'title_separator' => $settings->title_separator ?: '|',
+            'whatsapp_button' => $settings->whatsapp_button && $settings->whatsappUrl() !== null,
+            'maintenance_message' => $settings->maintenance_message,
+            'business' => [
+                'type' => $settings->business_type ?: 'Organization',
+                'legal_name' => $settings->legal_name,
+                'tax_id' => $settings->tax_id,
+                'opening_hours' => array_values(array_filter(
+                    $settings->opening_hours,
+                    fn ($row): bool => is_array($row) && filled($row['days'] ?? null) && filled($row['hours'] ?? null),
+                )),
+                'map_embed_url' => str_starts_with((string) $settings->map_embed_url, 'https://') ? $settings->map_embed_url : null,
+                'latitude' => is_numeric($settings->latitude) ? (float) $settings->latitude : null,
+                'longitude' => is_numeric($settings->longitude) ? (float) $settings->longitude : null,
+            ],
         ];
     }
 
@@ -114,6 +153,30 @@ class HandleInertiaRequests extends Middleware
             'og_image' => $image['og'],
             'og_image_width' => $hasVariant ? ImageVariants::OG_WIDTH : $image['width'],
             'og_image_height' => $hasVariant ? ImageVariants::OG_HEIGHT : $image['height'],
+        ];
+    }
+
+    /**
+     * Admin SEO overrides for the current path, or null.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function pageSeoProps(Request $request): ?array
+    {
+        $page = rescue(fn () => PageSeo::forPath($request->path()), null, false);
+
+        if (! $page) {
+            return null;
+        }
+
+        $image = $page->og_image ? ImageVariants::payload($page->og_image) : null;
+
+        return [
+            'title' => $page->title,
+            'description' => $page->description,
+            'image' => $image,
+            'canonical' => $page->canonical_url,
+            'noindex' => $page->noindex,
         ];
     }
 

@@ -24,7 +24,8 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 class AdminPanelProvider extends PanelProvider
 {
     /**
-     * The client's dashboard at /admin. Only users with is_admin = true can enter.
+     * The client's dashboard at /admin. Only users with is_admin = true can enter;
+     * the role (admin / editor) decides what they see (User::isAdmin()).
      */
     public function panel(Panel $panel): Panel
     {
@@ -45,6 +46,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make('Content'),
                 NavigationGroup::make('Blog'),
                 NavigationGroup::make('Leads'),
+                NavigationGroup::make('SEO'),
                 NavigationGroup::make('Settings'),
             ])
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')

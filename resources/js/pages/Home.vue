@@ -24,17 +24,26 @@ const props = defineProps({
 const page = usePage();
 const site = computed(() => page.props.site || {});
 
-// Structured data: Organization + FAQPage (when there are FAQs)
+// Structured data: Organization / LocalBusiness (type set in Settings > Site > Business) + FAQPage
 const jsonLd = computed(() => {
+    const business = site.value.business || {};
+    const isPlace = business.type && business.type !== 'Organization';
+
     const graph = [
         {
-            '@type': 'Organization',
+            '@type': business.type || 'Organization',
             name: site.value.name,
             url: page.props.url,
+            ...(business.legal_name ? { legalName: business.legal_name } : {}),
+            ...(business.tax_id ? { taxID: business.tax_id } : {}),
             ...(site.value.logo ? { logo: site.value.logo } : {}),
             ...(site.value.og_image ? { image: site.value.og_image } : {}),
             ...(site.value.contact?.email ? { email: site.value.contact.email } : {}),
             ...(site.value.contact?.phone ? { telephone: site.value.contact.phone } : {}),
+            ...(site.value.contact?.address ? { address: { '@type': 'PostalAddress', streetAddress: site.value.contact.address } } : {}),
+            ...(isPlace && business.latitude !== null && business.longitude !== null
+                ? { geo: { '@type': 'GeoCoordinates', latitude: business.latitude, longitude: business.longitude } }
+                : {}),
             ...(Object.keys(site.value.social || {}).length ? { sameAs: Object.values(site.value.social) } : {}),
         },
     ];

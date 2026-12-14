@@ -17,6 +17,8 @@ class LeadsOverview extends StatsOverviewWidget
         $since = now()->subDays(30);
 
         return [
+            Stat::make('Messages to answer', ContactMessage::where('status', 'new')->count())
+                ->description('Status "New"'),
             Stat::make('Messages (30 days)', ContactMessage::where('created_at', '>=', $since)->count())
                 ->description(ContactMessage::count().' in total'),
             Stat::make('Subscribers (30 days)', Subscriber::where('created_at', '>=', $since)->count())

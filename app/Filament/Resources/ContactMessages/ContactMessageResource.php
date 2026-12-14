@@ -52,14 +52,14 @@ class ContactMessageResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $count = ContactMessage::where('created_at', '>=', now()->subDays(7))->count();
+        $count = ContactMessage::where('status', 'new')->count();
 
         return $count > 0 ? (string) $count : null;
     }
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Messages in the last 7 days';
+        return 'Messages not answered yet';
     }
 
     public static function getPages(): array

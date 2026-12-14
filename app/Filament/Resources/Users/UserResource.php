@@ -29,6 +29,14 @@ class UserResource extends Resource
 
     protected static ?int $navigationSort = 2;
 
+    /**
+     * Admins only: editors cannot create users or change roles.
+     */
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->isAdmin();
+    }
+
     public static function form(Schema $schema): Schema
     {
         return UserForm::configure($schema);

@@ -1,8 +1,9 @@
 <script setup>
 import { useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { sections } from '../../data/home';
 import { track } from '../../lib/tracking';
+import CaptchaField from '../CaptchaField.vue';
 import HoneypotFields from '../HoneypotFields.vue';
 
 const page = usePage();
@@ -12,15 +13,21 @@ const form = useForm({
     newsletter_email: '',
     website: '',
     form_started_at: 0,
+    captcha_token: '',
 });
 
-function submit() {
+const captcha = ref(null);
+
+async function submit() {
+    await captcha.value?.prepare();
+
     form.post('/newsletter', {
         preserveScroll: true,
         onSuccess: () => {
             form.reset('newsletter_email');
             track('sign_up', { form: 'newsletter' });
         },
+        onFinish: () => captcha.value?.reset(),
     });
 }
 </script>
@@ -58,6 +65,8 @@ function submit() {
                         {{ form.errors.newsletter_email }}
                     </p>
                 </div>
+
+                <CaptchaField ref="captcha" :form="form" action="newsletter" />
 
                 <div aria-live="polite">
                     <p v-if="success" class="form__success form__success--inverse">{{ success }}</p>

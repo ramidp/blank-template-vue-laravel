@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Subscriber;
+use App\Support\Captcha;
+use App\Support\LeadNotifier;
 use App\Support\LeadSource;
 use App\Support\SpamGuard;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +24,9 @@ class NewsletterController extends Controller
             return back()->with('newsletter_success', $successMessage);
         }
 
+        // Turnstile / reCAPTCHA when enabled in Settings > Site > Forms
+        Captcha::validate($request);
+
         $request->merge([
             'newsletter_email' => mb_strtolower(trim((string) $request->input('newsletter_email'))),
         ]);
@@ -37,10 +42,13 @@ class NewsletterController extends Controller
             ],
         );
 
-        Subscriber::create([
+        $subscriber = Subscriber::create([
             'email' => $data['newsletter_email'],
             ...LeadSource::fromSession($request),
         ]);
+
+        // Email to the team and webhook (never breaks the form)
+        LeadNotifier::send($subscriber, 'newsletter');
 
         return back()->with('newsletter_success', $successMessage);
     }

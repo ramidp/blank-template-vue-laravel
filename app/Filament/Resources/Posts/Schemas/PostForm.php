@@ -63,6 +63,14 @@ class PostForm
                                     ->label('Meta description')
                                     ->rows(2)
                                     ->maxLength(320),
+                                TextInput::make('canonical_url')
+                                    ->label('Canonical URL')
+                                    ->url()
+                                    ->maxLength(2048)
+                                    ->helperText('Only when this post was published first on another site. Empty = this page.'),
+                                Toggle::make('noindex')
+                                    ->label('Hide from search engines (noindex)')
+                                    ->helperText('Also removes the post from the sitemap.'),
                             ]),
                     ]),
 

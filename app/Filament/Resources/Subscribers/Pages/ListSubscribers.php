@@ -3,17 +3,32 @@
 namespace App\Filament\Resources\Subscribers\Pages;
 
 use App\Filament\Resources\Subscribers\SubscriberResource;
+use App\Support\CsvExport;
+use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Icons\Heroicon;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListSubscribers extends ListRecords
 {
     protected static string $resource = SubscriberResource::class;
 
     /**
-     * No "New" button: subscribers only come from the site.
+     * No "New" button (only an export): subscribers only come from the site.
      */
     protected function getHeaderActions(): array
     {
-        return [];
+        return [
+            // CSV of the rows that match the current search and filters
+            Action::make('exportCsv')
+                ->label('Export CSV')
+                ->icon(Heroicon::OutlinedArrowDownTray)
+                ->color('gray')
+                ->action(fn (): StreamedResponse => CsvExport::download(
+                    $this->getFilteredTableQuery(),
+                    [...['created_at' => 'Subscribed', 'email' => 'Email'], ...CsvExport::leadSourceColumns()],
+                    'subscribers-'.now()->format('Y-m-d').'.csv',
+                )),
+        ];
     }
 }

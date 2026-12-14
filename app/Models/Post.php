@@ -24,6 +24,8 @@ class Post extends Model
         'published_at',
         'meta_title',
         'meta_description',
+        'canonical_url',
+        'noindex',
     ];
 
     protected function casts(): array
@@ -31,6 +33,7 @@ class Post extends Model
         return [
             'is_published' => 'boolean',
             'published_at' => 'datetime',
+            'noindex' => 'boolean',
         ];
     }
 

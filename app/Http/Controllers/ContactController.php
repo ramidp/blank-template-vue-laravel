@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactMessage;
+use App\Support\Captcha;
+use App\Support\LeadNotifier;
 use App\Support\LeadSource;
 use App\Support\SpamGuard;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +24,9 @@ class ContactController extends Controller
             return back()->with('contact_success', $successMessage);
         }
 
+        // Turnstile / reCAPTCHA when enabled in Settings > Site > Forms
+        Captcha::validate($request);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255'],
@@ -29,11 +34,14 @@ class ContactController extends Controller
             'message' => ['required', 'string', 'min:10', 'max:5000'],
         ]);
 
-        ContactMessage::create([
+        $message = ContactMessage::create([
             ...$data,
             'email' => mb_strtolower($data['email']),
             ...LeadSource::fromSession($request),
         ]);
+
+        // Email to the team, webhook and optional auto-reply (never breaks the form)
+        LeadNotifier::send($message, 'contact');
 
         return back()->with('contact_success', $successMessage);
     }

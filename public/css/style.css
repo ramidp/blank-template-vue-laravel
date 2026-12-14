@@ -1026,3 +1026,113 @@ main:focus {
 .pagination__link.is-disabled {
     color: var(--color-subtle);
 }
+
+/* Captcha (Turnstile widget or reCAPTCHA notice) inside public forms
+   ========================================================================== */
+
+.captcha {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.captcha__widget {
+    min-height: 65px;
+}
+
+.captcha__notice {
+    color: inherit;
+    font-size: 0.75rem;
+    opacity: 0.75;
+}
+
+/* Floating WhatsApp button (Settings > Site > Business)
+   ========================================================================== */
+
+.whatsapp-button {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--color-inverse);
+    color: var(--color-on-inverse);
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.2);
+    transition: transform 0.2s ease;
+}
+
+.whatsapp-button:hover {
+    transform: scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .whatsapp-button {
+        transition: none;
+    }
+}
+
+.site-footer__tax-id {
+    display: block;
+}
+
+/* Coming soon page (Settings > Site > Brand)
+   ========================================================================== */
+
+.coming-soon {
+    display: grid;
+    min-height: 100vh;
+    min-height: 100dvh;
+    place-items: center;
+    padding-block: 56px;
+    background: var(--color-surface);
+    text-align: center;
+}
+
+.coming-soon__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+}
+
+.coming-soon__logo {
+    width: auto;
+    max-width: 180px;
+    height: auto;
+    max-height: 64px;
+}
+
+.coming-soon__wordmark {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+
+.coming-soon__title {
+    font-size: clamp(2rem, 5vw + 1rem, 4rem);
+}
+
+.coming-soon__text {
+    max-width: 60ch;
+    color: var(--color-muted);
+}
+
+.coming-soon__contact {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    list-style: none;
+}
+
+.coming-soon__contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+}

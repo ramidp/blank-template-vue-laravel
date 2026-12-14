@@ -11,6 +11,8 @@ class ContactMessage extends Model
         'email',
         'phone',
         'message',
+        'status',
+        'notes',
         'utm_source',
         'utm_medium',
         'utm_campaign',
@@ -20,5 +22,18 @@ class ContactMessage extends Model
         'fbclid',
         'referrer',
         'landing_path',
+    ];
+
+    /**
+     * Follow-up statuses shown in the admin.
+     */
+    public const STATUSES = [
+        'new' => 'New',
+        'contacted' => 'Contacted',
+        'closed' => 'Closed',
+    ];
+
+    protected $attributes = [
+        'status' => 'new',
     ];
 }

@@ -41,6 +41,8 @@ class BlogController extends Controller
                 'body' => $this->lazyImages((string) $post->body),
                 'meta_title' => $post->meta_title,
                 'meta_description' => $post->meta_description,
+                'canonical_url' => $post->canonical_url,
+                'noindex' => $post->noindex,
                 'published_iso' => $post->published_at->toIso8601String(),
                 'updated_iso' => $post->updated_at?->toIso8601String(),
             ],

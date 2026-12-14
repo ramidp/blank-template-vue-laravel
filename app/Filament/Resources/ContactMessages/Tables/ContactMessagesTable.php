@@ -8,7 +8,9 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
+use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
 class ContactMessagesTable
@@ -31,9 +33,18 @@ class ContactMessagesTable
                 TextColumn::make('message')
                     ->limit(50)
                     ->toggleable(),
+                // Changed right from the list
+                SelectColumn::make('status')
+                    ->options(ContactMessage::STATUSES)
+                    ->selectablePlaceholder(false)
+                    ->sortable(),
                 ...LeadSourceColumns::columns(),
             ])
-            ->filters(LeadSourceColumns::filters(ContactMessage::class))
+            ->filters([
+                SelectFilter::make('status')
+                    ->options(ContactMessage::STATUSES),
+                ...LeadSourceColumns::filters(ContactMessage::class),
+            ])
             ->recordActions([
                 ViewAction::make(),
                 DeleteAction::make(),

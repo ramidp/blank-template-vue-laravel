@@ -16,7 +16,10 @@ const socialLabels = {
     linkedin: 'LinkedIn',
     x: 'X',
     youtube: 'YouTube',
+    tiktok: 'TikTok',
 };
+
+const business = computed(() => site.value.business || {});
 
 const phoneHref = computed(() => (site.value.contact?.phone ? `tel:${site.value.contact.phone.replace(/[^+\d]/g, '')}` : null));
 </script>
@@ -27,7 +30,7 @@ const phoneHref = computed(() => (site.value.contact?.phone ? `tel:${site.value.
             <div class="site-footer__brand">
                 <img v-if="site.logo" :src="site.logo" :alt="site.name" class="site-footer__logo" width="140" height="40" loading="lazy" />
                 <p v-else class="site-footer__wordmark">{{ site.name }}</p>
-                <p v-if="site.tagline" class="site-footer__tagline">{{ site.tagline }}</p>
+                <p v-if="site.footer_text || site.tagline" class="site-footer__tagline">{{ site.footer_text || site.tagline }}</p>
             </div>
 
             <nav class="site-footer__col" aria-label="Footer">
@@ -48,6 +51,9 @@ const phoneHref = computed(() => (site.value.contact?.phone ? `tel:${site.value.
                     <li v-if="phoneHref">
                         <a :href="phoneHref" @click="track('contact_click', { method: 'phone' })">{{ site.contact.phone }}</a>
                     </li>
+                    <li v-if="site.contact?.whatsapp">
+                        <a :href="site.contact.whatsapp" target="_blank" rel="noopener noreferrer" @click="track('contact_click', { method: 'whatsapp' })">WhatsApp</a>
+                    </li>
                     <li v-if="site.contact?.address">{{ site.contact.address }}</li>
                 </ul>
             </div>
@@ -63,7 +69,10 @@ const phoneHref = computed(() => (site.value.contact?.phone ? `tel:${site.value.
         </div>
 
         <div class="container site-footer__bottom">
-            <p>&copy; {{ year }} {{ site.name }}. All rights reserved.</p>
+            <p>
+                &copy; {{ year }} {{ business.legal_name || site.name }}. All rights reserved.
+                <span v-if="business.tax_id" class="site-footer__tax-id">Tax ID: {{ business.tax_id }}</span>
+            </p>
             <ul class="site-footer__legal">
                 <li><Link href="/privacy">Privacy</Link></li>
                 <li><Link href="/terms">Terms</Link></li>

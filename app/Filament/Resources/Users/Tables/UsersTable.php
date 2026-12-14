@@ -24,8 +24,14 @@ class UsersTable
                     ->searchable()
                     ->copyable(),
                 IconColumn::make('is_admin')
-                    ->label('Admin')
+                    ->label('Panel')
                     ->boolean(),
+                TextColumn::make('role')
+                    ->badge()
+                    ->color('gray')
+                    ->formatStateUsing(fn (string $state): string => ucfirst($state))
+                    ->state(fn (User $record): ?string => $record->is_admin ? $record->role : null)
+                    ->placeholder('—'),
                 TextColumn::make('created_at')
                     ->label('Joined')
                     ->date('M j, Y')
@@ -33,7 +39,7 @@ class UsersTable
             ])
             ->filters([
                 TernaryFilter::make('is_admin')
-                    ->label('Admin'),
+                    ->label('Panel access'),
             ])
             ->recordActions([
                 EditAction::make(),

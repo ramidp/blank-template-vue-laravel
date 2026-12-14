@@ -3,8 +3,10 @@
 namespace App\Filament\Resources\Users\Schemas;
 
 use App\Models\User;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Illuminate\Validation\Rules\Password;
 
@@ -33,9 +35,19 @@ class UserForm
                     ->dehydrated(fn (?string $state): bool => filled($state))
                     ->helperText(fn (string $operation): ?string => $operation === 'edit' ? 'Leave empty to keep the current password.' : null),
                 Toggle::make('is_admin')
-                    ->label('Admin (can enter this panel)')
+                    ->label('Can enter this panel')
                     ->default(false)
+                    ->live()
                     // An admin cannot remove their own access by mistake
+                    ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false),
+                Select::make('role')
+                    ->label('Role')
+                    ->options(User::ROLES)
+                    ->default(User::ROLE_ADMIN)
+                    ->required()
+                    ->helperText('Editors manage content, blog, SEO per page and leads. Only admins see Settings, Users and Redirects.')
+                    ->visible(fn (Get $get): bool => (bool) $get('is_admin'))
+                    // An admin cannot downgrade their own role by mistake
                     ->disabled(fn (?User $record): bool => $record?->is(auth()->user()) ?? false),
             ]);
     }

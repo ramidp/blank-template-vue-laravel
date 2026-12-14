@@ -6,6 +6,7 @@ import { useSeo } from '../composables/useSeo';
  * Title, description, canonical, Open Graph and Twitter tags for a page.
  * `image` accepts an image payload from the controller ({ og, width, height, alt, srcset })
  * or an absolute URL; without it, the default share image from Site settings is used.
+ * Values set in Filament > SEO > Pages for the current path win over these props.
  */
 const props = defineProps({
     title: { type: String, default: '' },
@@ -24,6 +25,7 @@ const seo = useSeo(() => ({
     image: props.image,
     type: props.type,
     canonical: props.canonical,
+    noindex: props.noindex,
 }));
 </script>
 
@@ -31,7 +33,7 @@ const seo = useSeo(() => ({
     <Head :title="seo.fullTitle">
         <meta head-key="description" name="description" :content="seo.description" />
         <link head-key="canonical" rel="canonical" :href="seo.canonical" />
-        <meta v-if="noindex" head-key="robots" name="robots" content="noindex, nofollow" />
+        <meta v-if="seo.noindex" head-key="robots" name="robots" content="noindex, nofollow" />
 
         <!-- Open Graph -->
         <meta head-key="og:type" property="og:type" :content="seo.type" />

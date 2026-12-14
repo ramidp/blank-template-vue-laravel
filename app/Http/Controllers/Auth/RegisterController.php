@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Captcha;
 use App\Support\SpamGuard;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,9 @@ class RegisterController extends Controller
         if (SpamGuard::isSpam($request)) {
             return redirect()->route('home');
         }
+
+        // Turnstile / reCAPTCHA when enabled in Settings > Site > Forms
+        Captcha::validate($request);
 
         $request->merge([
             'email' => mb_strtolower(trim((string) $request->input('email'))),

@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
                     'name' => env('ADMIN_NAME') ?: 'Admin',
                     'password' => $password,
                     'is_admin' => true,
+                    'role' => User::ROLE_ADMIN,
                 ],
             );
         } else {

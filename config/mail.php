@@ -115,4 +115,16 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Lead notifications
+    |--------------------------------------------------------------------------
+    |
+    | Fallback address that receives every new lead, besides the emails set
+    | in Filament > Settings > Site > Forms.
+    |
+    */
+
+    'admin_address' => env('MAIL_ADMIN_ADDRESS'),
+
 ];
